@@ -136,6 +136,8 @@
 <script>
 /* ---------- the projects ---------- */
 const PROJECTS = [
+  { key: "THAI-CIV", name: "Thai Civ", href: "https://pat.jerus.org/thai-civ/", host: "PAT.JERUS.ORG/THAI-CIV",
+    line: "I loved Karpathy's usaciv. This is my excuse to play with automated data gathering and image updates in a structured pipeline.", scene: "map", secs: 13 },
   { key: "ML-LINEAGE", name: "Machine Learning Lineage", href: "ml-lineage/", host: "PJERUS.GITHUB.IO/ML-LINEAGE",
     line: "123 ideas from Bayes (1763) to coding agents (2025), and what each one built on.", scene: "lineage", secs: 15 },
   { key: "ML-EXPLAINERS", name: "Machine Learning Explainers", href: "ml-explainers/", host: "PJERUS.GITHUB.IO/ML-EXPLAINERS",
@@ -519,6 +521,30 @@ SCENES.zod = () => {
         for (let i = 0; i < done; i++) { const [x, y, s] = cell(i, L.grid); ctx.fillStyle = C.dim; ctx.fillRect(x, y, s, s); }
       }
       term.caption = e < V0 ? "ONE READABLE SCHEMA FILE PER PROFILE." : "CALL .parse() TO VALIDATE. THE TYPESCRIPT TYPE COMES FREE.";
+    },
+  };
+};
+
+// Thai Civ: the board fills in, landmarks pop up on it, then the coffee layer pours in north and south
+SCENES.map = () => {
+  const PINS = [[0.3, 0.18, "SUKHOTHAI"], [0.44, 0.4, "AYUTTHAYA"], [0.47, 0.53, "WAT ARUN"], [0.36, 0.68, "KHAO WANG"]];
+  const geo = B => { const s = Math.max(10, Math.min(26, Math.sqrt((B.w * B.h) / 260)));
+    return { s, cols: Math.max(1, Math.floor((B.w - s) / (s * 1.5))), rows: Math.max(1, Math.floor((B.h - s * 1.8) / (s * 1.73))),
+      at: (c, rw) => [B.x + s + c * s * 1.5, B.y + s + rw * s * 1.73 + (c & 1) * s * 0.87] }; };
+  const hex = (x, y, r) => { ctx.beginPath(); for (let k = 0; k < 6; k++) { const a = (k * Math.PI) / 3; ctx[k ? "lineTo" : "moveTo"](x + r * Math.cos(a), y + r * Math.sin(a)); } ctx.closePath(); };
+  const coffee = (i, G) => { const rw = Math.floor(i / G.cols); return (rw < G.rows * 0.3 || rw > G.rows * 0.8) && ((i * 7919) % 97) / 97 < 0.4; };
+  return {
+    headRows: 3, secs: 12.5,
+    gfx(e, B) { PINS.forEach(([u, v], i) => { if (e > 4 + i * 0.6) dot(g, B.x + u * B.w, B.y + v * B.h, 4, C.p1, 14); }); },
+    text(e, B) {
+      const G = geo(B), n = G.cols * G.rows, shown = RM ? n : Math.floor(n * clamp01(e / 3.5));
+      ctx.lineWidth = 1;
+      for (let i = 0; i < shown; i++) { const [x, y] = G.at(i % G.cols, Math.floor(i / G.cols)); hex(x, y, G.s * 0.92);
+        if (e > 8 + (i % 9) * 0.25 && coffee(i, G)) { ctx.fillStyle = C.ghost; ctx.fill(); }
+        ctx.strokeStyle = C.dim; ctx.stroke(); }
+      PINS.forEach(([u, v, name], i) => { if (e > 4 + i * 0.6) { dot(ctx, B.x + u * B.w, B.y + v * B.h, 4, C.p1, 10); put(name, B.x + u * B.w + 10, B.y + v * B.h - LH / 2, "hi"); } });
+      if (e > 8) put("LAYER: COFFEE", B.x + B.w - 14 * CW, B.y, "inv");
+      term.caption = e < 4 ? "PUBLIC DATA IN, GAME BOARD OUT." : e < 8 ? "A LANDMARK PHOTO GOES IN, A GAME PIECE COMES OUT." : "NEXT UP: MY COFFEE RESEARCH.";
     },
   };
 };
