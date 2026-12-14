@@ -1,0 +1,7 @@
+from pathlib import Path
+from mflux.models.ideogram4_6 import Ideogram46
+weights=next((Path.home()/'.cache/huggingface/hub/models--ideogram-ai--Ideogram-4.6-dev/snapshots').iterdir())
+model=Ideogram46(str(weights),quantize=4,low_memory=True)
+for name,desc in [('mall','A gigantic luxurious contemporary Bangkok shopping megamall, six floors filling a wide rectangle, sweeping champagne gold horizontal ribbons wrapped around curved glass curtain walls, spectacular atrium lighting, bright designer storefronts at street level, giant LED screens showing abstract vibrant pink and turquoise floral artworks, tropical planters on terraces. Glowing gold and turquoise at sunset.'),('tower','One entire continuous glass skyscraper curtain wall surface filling the frame completely. Many floors of identical polished mirror blue glass windows, crisp evenly spaced silver vertical mullions, a few illuminated office interiors, dramatic reflections of tropical peach sunset and distant Bangkok towers and clouds across the blue glazing. Photorealistic premium architectural material, no gaps.')]:
+ image=model.generate_image('Straight-on flat front orthographic architectural elevation for a game texture. '+desc+' No sky, pavement, cars, people, lettering or text, no surroundings. Edge to edge facade with absolutely parallel verticals and horizontals. High-end architectural photography.',seed=555,width=1536 if name=='mall' else 1024,height=768 if name=='mall' else 1024)
+ image.save(name+'.png')
