@@ -13,9 +13,46 @@ footer{background:linear-gradient(transparent,#100f2599 40%,#100f25e0)}
 #intro button{padding:10px 12px}@media(max-width:620px){#intro button{font-size:11px;padding:9px 6px}footer small{font-size:10px;letter-spacing:1px}} #board{position:absolute;right:4vw;bottom:22%;background:#ffcb56;color:#16182a} @media(max-width:620px){#intro{max-width:75vw}#intro button{margin:2px 0}#board{bottom:25%}} #view{position:absolute;top:14%;right:4vw;background:#17152cdd;color:#ffdc81}@media(max-width:650px){#view{font-size:12px;padding:9px}} .pier #pad,.pier #speed,.pier #speed+small,.pier #hint{display:none}.pier footer{padding-bottom:5vh}#intro{max-width:min(560px,77vw)}#intro button{margin:3px 1px}</style>
 <header><a class="brand" href="portfolio.html">Portfolio ↗</a><button id="sound">Sound off</button><button id="reset">Reset</button><button id="list">Projects</button></header>
 <button id="view" hidden>Side view</button><button id="board" hidden>Board long-tail</button><button id="status" hidden></button>
-<footer><div><small>BANGKOK / 17:45</small><div id="intro"><h1 style="font-size:clamp(27px,4.4vw,75px)">Grand-Tuk-Autho</h1><p>Drive through Chinatown to the Chao Phraya River.</p><button id="start">Start driving　→</button> <button id="boat">Long-tail ride</button> <button id="palace">Grand Palace</button> <button id="canal">South khlong</button> <button id="north">North khlong</button> <button id="arun">Wat Arun</button> <button id="pho">Wat Pho</button> <button id="floating">Floating market</button> <button id="market">Night market</button> <button id="pier">Ferry pier</button> <button id="river">Bridge</button> <button id="story">Our story</button></div><span id="hint">WASD or arrows to drive · Space to brake</span></div><div><div id="speed">00</div><small>KM/H</small></div></footer>
+<footer><div><small>BANGKOK / 17:45</small><div id="intro"><h1 style="font-size:clamp(27px,4.4vw,75px)">Grand-Tuk-Autho</h1><p>Drive through Chinatown to the Chao Phraya River.</p><button id="start">Start driving　→</button> <button id="watchFilm" aria-haspopup="dialog">▶ Watch trailer · 0:45</button> <button id="boat">Long-tail ride</button> <button id="palace">Grand Palace</button> <button id="canal">South khlong</button> <button id="north">North khlong</button> <button id="arun">Wat Arun</button> <button id="pho">Wat Pho</button> <button id="floating">Floating market</button> <button id="market">Night market</button> <button id="pier">Ferry pier</button> <button id="river">Bridge</button> <button id="story">Our story</button></div><span id="hint">WASD or arrows to drive · Space to brake</span></div><div><div id="speed">00</div><small>KM/H</small></div></footer>
 <div id="pad"><button data-k="a">←</button><button data-k="d">→</button><button data-k="s">↓</button><button data-k="w">↑</button></div>
 <dialog><button id="close">×　Back to street</button><div id="items"></div></dialog>
+<style>
+dialog.film{border:none;background:#121518;color:white;width:min(960px,94vw);padding:0 10px 10px;border-radius:14px;max-height:98dvh}
+dialog.film::backdrop{background:#080b10de}
+dialog.film video{width:100%;aspect-ratio:16/9;max-height:calc(95dvh - 68px);display:block;background:black}
+dialog.film #items{display:none}
+</style>
+<script>
+(()=>{
+ const box=document.querySelector('dialog'), sound=document.querySelector('#sound')
+ const watch=document.querySelector('#watchFilm')
+ let clip,restoreSound
+ document.querySelector('#close').onclick=()=>box.close()
+ watch.onclick=()=>{
+   restoreSound=sound?.getAttribute('aria-pressed')==='true'
+   if(restoreSound)sound.click()
+   clip=document.createElement('video')
+   clip.controls=true
+   clip.playsInline=true
+   clip.setAttribute('aria-label','Grand-Tuk-Autho trailer')
+   clip.src='../../views/trailer.mp4'
+   box.classList.add('film')
+   box.append(clip)
+   box.showModal()
+   clip.play().catch(()=>{})
+ }
+ box.addEventListener('close',()=>{
+   if(!clip)return
+   clip.pause()
+   clip.removeAttribute('src')
+   clip.load()
+   clip.remove()
+   clip=null
+   box.classList.remove('film')
+   if(restoreSound)sound.click()
+ })
+})()
+</script>
 <script>
 if(document.createElement('canvas').getContext('webgl2')){
  const script=document.createElement('script');script.src='drive.js';script.onerror=()=>location.replace('portfolio.html');document.body.append(script)
